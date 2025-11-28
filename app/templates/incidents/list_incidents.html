@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Incident List{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h3 class="text-primary mb-0">
+        {% if current_user.role == 'admin' %}
+          All Reported Incidents
+        {% elif current_user.role == 'staff' %}
+          Assigned Incidents
+        {% else %}
+          My Reported Incidents
+        {% endif %}
+      </h3>
+      <small class="text-muted">
+        Logged in as: <strong>{{ current_user.username }}</strong> 
+        ({{ current_user.role|capitalize }}
+        {% if current_user.department %} - {{ current_user.department }}{% endif %})
+      </small>
+    </div>
+
+    {% if current_user.role == 'user' %}
+    <a href="{{ url_for('incident.create_incident') }}" class="btn btn-success btn-sm">
+      + New Incident
+    </a>
+    {% endif %}
+  </div>
+
+  {% if incidents %}
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover align-middle shadow-sm">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Reporter</th>
+          <th>Assignee</th>
+          <th>Date Reported</th>
+
+          {% if current_user.role in ['admin', 'staff'] %}
+            <th>Feedback</th>
+            <th>Action</th>
+          {% elif current_user.role == 'user' %}
+            <th>Feedback</th>
+          {% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for incident in incidents %}
+        <tr>
+          <td>{{ incident.id }}</td>
+          <td>{{ incident.title }}</td>
+          <td>{{ incident.category }}</td>
+
+          <td>
+            <span class="badge 
+              {% if incident.priority == 'High' %}bg-danger
+              {% elif incident.priority == 'Medium' %}bg-warning text-dark
+              {% else %}bg-secondary{% endif %}">
+              {{ incident.priority }}
+            </span>
+          </td>
+
+          <td>
+            <span class="badge 
+              {% if incident.status == 'Open' %}bg-info
+              {% elif incident.status == 'In Progress' %}bg-warning text-dark
+              {% elif incident.status == 'Resolved' %}bg-success
+              {% else %}bg-secondary{% endif %}">
+              {{ incident.status }}
+            </span>
+          </td>
+
+          <td>{{ incident.reporter.username }}</td>
+          <td>{{ incident.assignee.username if incident.assignee else (incident.assigned_department or 'Unassigned') }}</td>
+          <td>{{ incident.date_reported.strftime("%Y-%m-%d") }}</td>
+
+          {% if current_user.role in ['admin', 'staff'] %}
+            <td>{{ incident.feedback or 'No feedback yet' }}</td>
+            <td>
+              {% if current_user.role == 'admin' %}
+                <a href="{{ url_for('incident.assign_incident', incident_id=incident.id) }}" 
+                   class="btn btn-outline-primary btn-sm mb-1 w-100">
+                  Assign
+                </a>
+              {% endif %}
+              <a href="{{ url_for('incident.give_feedback', incident_id=incident.id) }}" 
+                 class="btn btn-outline-info btn-sm w-100">
+                Feedback
+              </a>
+            </td>
+
+          {% elif current_user.role == 'user' %}
+            <td>{{ incident.feedback or 'No feedback yet' }}</td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="alert alert-info mt-4 text-center">
+    {% if current_user.role == 'admin' %}
+      No incidents have been reported yet.
+    {% elif current_user.role == 'staff' %}
+      No incidents have been assigned to you.
+    {% else %}
+      You haven’t reported any incidents yet.
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

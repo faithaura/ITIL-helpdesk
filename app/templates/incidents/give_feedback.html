@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Provide Feedback{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h3 class="text-primary mb-3">Feedback for Incident #{{ incident.id }}</h3>
+
+  <div class="card shadow-sm p-4">
+    <p><strong>Title:</strong> {{ incident.title }}</p>
+    <p><strong>Description:</strong> {{ incident.description }}</p>
+
+    <form method="POST">
+      <div class="mb-3">
+        <label class="form-label">Feedback / Resolution Notes</label>
+        <textarea name="feedback" class="form-control" rows="4" required>{{ incident.feedback or '' }}</textarea>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Update Status</label>
+        <select name="status" class="form-select">
+          <option value="Open" {% if incident.status == 'Open' %}selected{% endif %}>Open</option>
+          <option value="In Progress" {% if incident.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+          <option value="Resolved" {% if incident.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+          <option value="Closed" {% if incident.status == 'Closed' %}selected{% endif %}>Closed</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Submit Feedback</button>
+      <a href="{{ url_for('incident.list_incidents') }}" class="btn btn-secondary">Back</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

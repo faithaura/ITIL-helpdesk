@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Staff Dashboard{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h2 class="text-primary mb-4">
+    Welcome, {{ current_user.username }} 
+    {% if current_user.department %}<small class="text-muted">({{ current_user.department }})</small>{% endif %}
+  </h2>
+
+  <div class="row mb-4">
+    <!-- Total Assigned -->
+    <div class="col-md-3 mb-3">
+      <div class="card text-center shadow-sm border-start border-primary border-4">
+        <div class="card-body">
+          <h5 class="card-title text-muted">Total Assigned</h5>
+          <h3 class="fw-bold text-primary">{{ total_assigned }}</h3>
+        </div>
+      </div>
+    </div>
+
+    <!-- Open Incidents -->
+    <div class="col-md-3 mb-3">
+      <div class="card text-center shadow-sm border-start border-info border-4">
+        <div class="card-body">
+          <h5 class="card-title text-muted">Open</h5>
+          <h3 class="fw-bold text-info">{{ open_incidents }}</h3>
+        </div>
+      </div>
+    </div>
+
+    <!-- In Progress -->
+    <div class="col-md-3 mb-3">
+      <div class="card text-center shadow-sm border-start border-warning border-4">
+        <div class="card-body">
+          <h5 class="card-title text-muted">In Progress</h5>
+          <h3 class="fw-bold text-warning">{{ in_progress }}</h3>
+        </div>
+      </div>
+    </div>
+
+    <!-- Resolved -->
+    <div class="col-md-3 mb-3">
+      <div class="card text-center shadow-sm border-start border-success border-4">
+        <div class="card-body">
+          <h5 class="card-title text-muted">Resolved</h5>
+          <h3 class="fw-bold text-success">{{ resolved }}</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-header bg-light">
+      <h5 class="mb-0 text-primary">Recently Assigned Incidents</h5>
+    </div>
+    <div class="card-body p-0">
+      {% if recent_incidents %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>ID</th>
+              <th>Title</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Date Reported</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for incident in recent_incidents %}
+            <tr>
+              <td>{{ incident.id }}</td>
+              <td>{{ incident.title }}</td>
+              <td>
+                <span class="badge 
+                  {% if incident.priority == 'High' %}bg-danger
+                  {% elif incident.priority == 'Medium' %}bg-warning text-dark
+                  {% else %}bg-secondary{% endif %}">
+                  {{ incident.priority }}
+                </span>
+              </td>
+              <td>
+                <span class="badge 
+                  {% if incident.status == 'Open' %}bg-info
+                  {% elif incident.status == 'In Progress' %}bg-warning text-dark
+                  {% elif incident.status == 'Resolved' %}bg-success
+                  {% else %}bg-secondary{% endif %}">
+                  {{ incident.status }}
+                </span>
+              </td>
+              <td>{{ incident.date_reported.strftime("%Y-%m-%d") }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="p-3 text-center text-muted">
+        No incidents assigned yet.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

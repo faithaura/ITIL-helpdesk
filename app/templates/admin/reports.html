@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Reports — ITIL Helpdesk{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+
+  <h2 class="fw-bold text-primary text-center">📊 Reports & Analytics</h2>
+  <p class="lead text-muted text-center">Visual insights of all reported incidents.</p>
+  <hr>
+
+  <!-- ===== KPI CARDS ===== -->
+  <div class="row text-center mb-4">
+    <div class="col-md-3 mb-3">
+      <div class="card shadow-sm border-start border-primary border-4">
+        <div class="card-body">
+          <h6 class="text-muted">Total Incidents</h6>
+          <h3 class="fw-bold text-primary">{{ kpi.total }}</h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+      <div class="card shadow-sm border-start border-info border-4">
+        <div class="card-body">
+          <h6 class="text-muted">Open</h6>
+          <h3 class="fw-bold text-info">{{ kpi.open }}</h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+      <div class="card shadow-sm border-start border-warning border-4">
+        <div class="card-body">
+          <h6 class="text-muted">In Progress</h6>
+          <h3 class="fw-bold text-warning">{{ kpi.in_progress }}</h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+      <div class="card shadow-sm border-start border-success border-4">
+        <div class="card-body">
+          <h6 class="text-muted">Resolved</h6>
+          <h3 class="fw-bold text-success">{{ kpi.resolved }}</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CHARTS ===== -->
+  <div class="row mt-4">
+    <!-- Status Bar Chart -->
+    <div class="col-md-6 mb-4">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">Incident Status Breakdown</div>
+        <div class="card-body">
+          <canvas id="statusChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Priority Pie Chart -->
+    <div class="col-md-6 mb-4">
+      <div class="card shadow-sm">
+        <div class="card-header bg-success text-white">Priority Distribution</div>
+        <div class="card-body">
+          <canvas id="priorityChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== INCIDENT TABLE ===== -->
+  <div class="card shadow-sm mt-4">
+    <div class="card-header bg-dark text-white">
+      Incident Summary Table
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-striped mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>ID</th>
+              <th>Title</th>
+              <th>Status</th>
+              <th>Priority</th>
+              <th>Reporter</th>
+              <th>Assignee</th>
+              <th>Date Reported</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for incident in incidents %}
+            <tr>
+              <td>{{ incident.id }}</td>
+              <td>{{ incident.title }}</td>
+              <td>{{ incident.status }}</td>
+              <td>{{ incident.priority }}</td>
+              <td>{{ incident.reporter.username }}</td>
+              <td>{{ incident.assignee.username if incident.assignee else 'Unassigned' }}</td>
+              <td>{{ incident.date_reported.strftime('%Y-%m-%d') }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== Inject Python Data into JavaScript ===== -->
+<script>
+    const kpi = {{ kpi | tojson | safe }};
+    const counts = {{ counts | tojson | safe }};
+</script>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+  // ===== STATUS CHART =====
+  const statusChart = new Chart(document.getElementById('statusChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Open', 'In Progress', 'Resolved'],
+      datasets: [{
+        label: 'Number of Incidents',
+        data: [kpi.open, kpi.in_progress, kpi.resolved],
+        backgroundColor: ['#0dcaf0', '#ffc107', '#198754']
+      }]
+    }
+  });
+
+  // ===== PRIORITY PIE CHART =====
+  const priorityChart = new Chart(document.getElementById('priorityChart'), {
+    type: 'pie',
+    data: {
+      labels: ['Low', 'Medium', 'High'],
+      datasets: [{
+        data: [counts.low, counts.medium, counts.high],
+        backgroundColor: ['#6c757d', '#ffc107', '#dc3545']
+      }]
+    }
+  });
+</script>
+
+{% endblock %}

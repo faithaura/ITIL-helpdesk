@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Manage Users — ITIL Helpdesk{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h2 class="fw-bold text-primary mb-4 text-center">Manage Users</h2>
+
+  <!-- ✅ Add New Staff Form -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <h5 class="card-title text-success mb-3">➕ Add New Staff</h5>
+      <form method="POST" action="{{ url_for('admin.add_staff') }}" class="row g-3">
+        <div class="col-md-3">
+          <input type="text" name="username" class="form-control" placeholder="Username" required>
+        </div>
+        <div class="col-md-3">
+          <input type="email" name="email" class="form-control" placeholder="Email" required>
+        </div>
+        <div class="col-md-2">
+          <input type="password" name="password" class="form-control" placeholder="Password" required>
+        </div>
+        <div class="col-md-2">
+          <select name="department" class="form-select" required>
+            <option value="">Select Department</option>
+            <option value="ICT Staff">ICT Staff</option>
+            <option value="Network Staff">Network Staff</option>
+            <option value="Software Staff">Software Staff</option>
+            <option value="Hardware Staff">Hardware Staff</option>
+          </select>
+        </div>
+        <div class="col-md-2 text-end">
+          <button type="submit" class="btn btn-outline-success w-100">Add Staff</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ✅ User Management Table -->
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Department</th>
+          <th>Date Created</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+        <tr>
+          <td>{{ user.id }}</td>
+          <td>{{ user.username }}</td>
+          <td>{{ user.email }}</td>
+
+          <td>
+            <form method="POST" action="{{ url_for('admin.update_user_role', user_id=user.id) }}" class="d-flex">
+              <select name="role" class="form-select form-select-sm me-2">
+                <option value="user" {% if user.role == 'user' %}selected{% endif %}>User</option>
+                <option value="staff" {% if user.role == 'staff' %}selected{% endif %}>Staff</option>
+                <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>Admin</option>
+              </select>
+              <button type="submit" class="btn btn-sm btn-outline-primary">Update</button>
+            </form>
+          </td>
+
+          <td>
+            {% if user.role == 'staff' %}
+            <form method="POST" action="{{ url_for('admin.assign_department', user_id=user.id) }}" class="d-flex">
+              <select name="department" class="form-select form-select-sm me-2">
+                <option value="">— Select Department —</option>
+                <option value="ICT Staff" {% if user.department == 'ICT Staff' %}selected{% endif %}>ICT Staff</option>
+                <option value="Network Staff" {% if user.department == 'Network Staff' %}selected{% endif %}>Network Staff</option>
+                <option value="Software Staff" {% if user.department == 'Software Staff' %}selected{% endif %}>Software Staff</option>
+                <option value="Hardware Staff" {% if user.department == 'Hardware Staff' %}selected{% endif %}>Hardware Staff</option>
+              </select>
+              <button type="submit" class="btn btn-sm btn-outline-success">Assign</button>
+            </form>
+            {% else %}
+            <em class="text-muted">—</em>
+            {% endif %}
+          </td>
+
+          <td>{{ user.date_created.strftime('%Y-%m-%d') }}</td>
+
+          <td>
+            <form method="POST" action="{{ url_for('admin.delete_user', user_id=user.id) }}" onsubmit="return confirm('Delete this user?');">
+              <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

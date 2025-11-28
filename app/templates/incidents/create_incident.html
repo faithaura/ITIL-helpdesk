@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Report Incident{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h3 class="text-primary mb-4">Report a New Incident</h3>
+
+  <form method="POST" class="card p-4 shadow-sm">
+    {{ form.hidden_tag() }}
+
+    <div class="mb-3">
+      {{ form.title.label(class="form-label") }}
+      {{ form.title(class="form-control", placeholder="Enter incident title") }}
+    </div>
+
+    <div class="mb-3">
+      {{ form.description.label(class="form-label") }}
+      {{ form.description(class="form-control", placeholder="Describe the issue") }}
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        {{ form.category.label(class="form-label") }}
+        {{ form.category(class="form-select") }}
+      </div>
+      <div class="col-md-6 mb-3">
+        {{ form.priority.label(class="form-label") }}
+        {{ form.priority(class="form-select") }}
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Submit</button>
+    <a href="{{ url_for('incident.list_incidents') }}" class="btn btn-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}
